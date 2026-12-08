@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.jeweljester.game.MainActivity
@@ -43,7 +44,11 @@ class PushService : FirebaseMessagingService() {
         )
 
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            // Monochrome small icon + accent colour; the launcher icon would render as a
+            // white square. The same icon/colour are declared as FCM default meta-data in the
+            // manifest for the system-drawn (backgrounded-app) path.
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(ContextCompat.getColor(this, R.color.notification_accent))
             .setContentTitle(payload.title ?: getString(R.string.app_name))
             .setContentText(payload.body.orEmpty())
             .setAutoCancel(true)

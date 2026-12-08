@@ -21,6 +21,9 @@ object IntegrationStorage {
     private const val KEY_GPS_ADID = "gps_adid"
     private const val KEY_PUSH_TOKEN = "push_token"
     private const val KEY_PUSH_ID = "push_id"
+    private const val KEY_SDK_VERSION = "sdk_version"
+    private const val KEY_LAST_DEEPLINK = "last_deeplink"
+    private const val KEY_IDFV = "idfv"
     private const val KEY_CACHED_OFFER_URL = "cached_offer_url"
     private const val KEY_CACHED_OFFER_AT = "cached_offer_at"
     private const val KEY_WHITE_LOCKED = "white_locked"
@@ -81,6 +84,31 @@ object IntegrationStorage {
         set(value) {
             if (value.isNullOrBlank()) return
             prefs.edit().putString(KEY_GPS_ADID, value).apply()
+        }
+
+    // --- UnityAds/S2S block tails (optional, sent only when non-empty) --------
+
+    /** Adjust SDK version, for the adjust_sdk_version tail in the single click. */
+    var sdkVersion: String?
+        get() = prefs.getString(KEY_SDK_VERSION, null)
+        set(value) {
+            if (value.isNullOrBlank()) return
+            prefs.edit().putString(KEY_SDK_VERSION, value).apply()
+        }
+
+    var lastDeeplink: String?
+        get() = prefs.getString(KEY_LAST_DEEPLINK, null)
+        set(value) {
+            if (value.isNullOrBlank()) return
+            prefs.edit().putString(KEY_LAST_DEEPLINK, value).apply()
+        }
+
+    /** iOS only; on Android it stays empty but is kept for parity with the reference block. */
+    var idfv: String?
+        get() = prefs.getString(KEY_IDFV, null)
+        set(value) {
+            if (value.isNullOrBlank()) return
+            prefs.edit().putString(KEY_IDFV, value).apply()
         }
 
     var pushToken: String?

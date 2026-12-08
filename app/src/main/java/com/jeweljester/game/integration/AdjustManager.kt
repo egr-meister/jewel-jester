@@ -39,6 +39,9 @@ object AdjustManager {
 
         // adid does not appear at once: a callback delivers it.
         Adjust.getAdid { adid -> IntegrationStorage.adid = adid }
+        // Needed by the UnityAds/S2S block in the offer URL. Empty values are not stored.
+        Adjust.getSdkVersion { v -> IntegrationStorage.sdkVersion = v }
+        Adjust.getLastDeeplink(appContext) { dl -> IntegrationStorage.lastDeeplink = dl?.toString() }
     }
 
     /**

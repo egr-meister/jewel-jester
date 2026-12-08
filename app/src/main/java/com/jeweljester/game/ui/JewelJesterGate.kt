@@ -33,7 +33,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
-private const val ATTRIBUTION_TIMEOUT_MS = 8_000L
+private const val ATTRIBUTION_TIMEOUT_MS = 30_000L
 
 /**
  * Startup gate. Decides between White (the game) and Black (the offer WebView), with a

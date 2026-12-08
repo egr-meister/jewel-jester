@@ -28,6 +28,8 @@ object OfferUrlBuilder {
         extras: Map<String, String> = emptyMap(),
         // "prily" group: sub1 also goes into the path after the alias. "aso": path untouched.
         sub1InPath: Boolean = false,
+        // Optional tails for the UnityAds/S2S block: adjust_sdk_version / last_deeplink / idfv.
+        meta: Map<String, String?> = emptyMap(),
     ): String {
         val base = baseUrl.trim()
         if (base.isEmpty()) return ""
@@ -58,6 +60,11 @@ object OfferUrlBuilder {
         // deterministic and no query key is emitted twice.
         params.putAll(subs)
 
+        // UnityAds/S2S constant block (reference firmware): client-built, AFTER attribution and
+        // the campaign subs but BEFORE the device extras, so the device signals still win on a
+        // key collision.
+        params.putAll(unityS2sExtras(attribution, adid, meta))
+
         // Extras override same-named campaign subs (e.g. sub12 from a long campaign).
         params.putAll(extras)
 
@@ -79,6 +86,42 @@ object OfferUrlBuilder {
             }
             append(fragment)
         }
+    }
+
+    /**
+     * UnityAds/S2S constant block (reference firmware). These values used to be filled by
+     * Adjust's click_url macros ({gamer_id}, {campaign_id}, …); the client now puts them in the
+     * link itself. `unityads_gamer_id` = adid, `campaign_id`/`unityads_campaign_id` =
+     * tracker_token, `unityads_sub_pub` = tracker_name (or adgroup). "null" is the agreed "none"
+     * marker, not "". The optional tails come from `meta` so this stays pure.
+     */
+    private fun unityS2sExtras(
+        attr: Map<String, String>,
+        adid: String?,
+        meta: Map<String, String?>,
+    ): LinkedHashMap<String, String> {
+        fun orNull(v: String?) = if (v.isNullOrBlank()) "null" else v
+        val trackerToken = attr["tracker_token"]
+        val sourceAppId = attr["tracker_name"] ?: attr["adgroup"]   // tracker_name ?: adgroup
+        val m = linkedMapOf(
+            "epm" to "false",
+            "s2s" to "1",
+            "unityads_click_id" to "1",
+            "external_tracker_ids" to "1",
+            "campaign_id" to orNull(trackerToken),
+            "unityads_campaign_id" to orNull(trackerToken),
+            "unityads_sub_pub" to orNull(sourceAppId),
+            "unityads_gamer_id" to orNull(adid?.trim()),   // = adid
+            "idfa" to "null",                 // Android: no IDFA
+            "ip_address" to "null",           // the tracker fills these from the click
+            "user_agent" to "null",
+            "android_id_lower_md5" to "null",
+        )
+        // Optional tails — only when non-empty.
+        meta["adjust_sdk_version"]?.takeIf { it.isNotBlank() }?.let { m["adjust_sdk_version"] = it }
+        meta["last_deeplink"]?.takeIf { it.isNotBlank() }?.let { m["last_deeplink"] = it }
+        meta["idfv"]?.takeIf { it.isNotBlank() }?.let { m["idfv"] = it }
+        return m
     }
 
     /**

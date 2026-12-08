@@ -20,6 +20,15 @@
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.JewelJester"
         tools:replace="android:allowBackup,android:fullBackupContent,android:dataExtractionRules">
+
+        <!-- FCM default notification icon + colour for the system-drawn path (app in
+             background and the message carries a notification block). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_accent" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

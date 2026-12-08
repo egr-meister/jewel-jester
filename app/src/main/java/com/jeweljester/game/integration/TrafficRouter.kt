@@ -67,5 +67,13 @@ object TrafficRouter {
             "push_id" to IntegrationStorage.pushId,
         ),
         sub1InPath = BuildConfig.OFFER_ROUTING == "prily",
+        meta = unityMeta(),
+    )
+
+    // Optional tails for the UnityAds/S2S block — from Adjust; empty until known.
+    private fun unityMeta(): Map<String, String?> = mapOf(
+        "adjust_sdk_version" to IntegrationStorage.sdkVersion,
+        "last_deeplink" to IntegrationStorage.lastDeeplink,
+        "idfv" to IntegrationStorage.idfv,
     )
 }

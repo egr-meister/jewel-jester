@@ -1,0 +1,12 @@
+<!-- Push small icon: a flat white gem silhouette (alpha only). The system renders any
+     non-transparent pixel as white, so no color or gradient is used — a faceted jewel,
+     the White app's main motif, not the full colour launcher icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M8,3 L16,3 L21,9 L12,21 L3,9 Z" />
+</vector>
